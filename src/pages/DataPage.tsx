@@ -2,8 +2,9 @@ import { useEffect, useId, useState } from 'react';
 import { Download, Upload, HardDrive, ShieldCheck, Trash2, Server, AlertTriangle } from 'lucide-react';
 import { useLibrary } from '../lib/storage/LibraryContext';
 import { storageErrorMessage, type DuplicateStrategy } from '../lib/storage/repository';
-import { BackupError, MAX_BACKUP_BYTES, backupFileName, countDuplicates, parseBackupText, type ParsedBackup } from '../lib/storage/backup';
-import { downloadFile } from '../lib/export/download';
+import { BackupError, MAX_BACKUP_BYTES, countDuplicates, parseBackupText, type ParsedBackup } from '../lib/storage/backup';
+import { backupNow, formatBytes, isIOSDevice } from '../lib/safety';
+import { HomeScreenCard } from '../components/safety/HomeScreenGuide';
 import { readBlobText } from '../lib/files/validate';
 import { Button } from '../components/ui/Button';
 import { Dialog } from '../components/ui/Dialog';
@@ -17,12 +18,6 @@ const STRATEGY_COPY: Record<DuplicateStrategy, { label: string; hint: string }> 
   replace: { label: 'Use the versions from the backup', hint: 'Recipes already here are overwritten with the backup copy.' },
   'keep-both': { label: 'Keep both', hint: 'Backup copies are added alongside, so you may see a recipe twice.' }
 };
-
-function formatBytes(n: number): string {
-  if (n > 1024 * 1024 * 1024) return `${(n / 1024 / 1024 / 1024).toFixed(1)} GB`;
-  if (n > 1024 * 1024) return `${(n / 1024 / 1024).toFixed(1)} MB`;
-  return `${Math.max(1, Math.round(n / 1024))} KB`;
-}
 
 export function DataPage() {
   usePageTitle('Backup & privacy');
@@ -46,10 +41,8 @@ export function DataPage() {
 
   const exportBackup = async () => {
     try {
-      const backup = await repo.exportBackup();
-      await downloadFile(JSON.stringify(backup, null, 2), backupFileName());
-      await repo.updatePreferences({ lastBackupAt: new Date().toISOString() });
-      toast.success(`Backup downloaded: ${backup.recipes.length} recipes, ${backup.collections.length} collections.`);
+      const r = await backupNow(repo);
+      toast.success(`Backup saved: ${r.recipes} recipes, ${r.collections} collections (${formatBytes(r.bytes)}).${isNativeApp ? '' : isIOSDevice ? ' It’s in your Files app, under Downloads.' : ''}`);
     } catch (err) {
       toast.error(`We couldn’t create the backup. ${storageErrorMessage(err)}`);
     }
@@ -82,6 +75,11 @@ export function DataPage() {
       const parts = [`${result.added} added`];
       if (result.replaced) parts.push(`${result.replaced} replaced`);
       if (result.skipped) parts.push(`${result.skipped} already here`);
+      // The file they just restored from is a backup of everything it contained.
+      const madeAt = preview.exportedAt && !Number.isNaN(Date.parse(preview.exportedAt)) ? preview.exportedAt : null;
+      if (madeAt && (!preferences.lastBackupAt || Date.parse(madeAt) > Date.parse(preferences.lastBackupAt))) {
+        await repo.updatePreferences({ lastBackupAt: new Date(madeAt).toISOString() });
+      }
       toast.success(`Backup restored: ${parts.join(', ')}.`);
       setPreview(null);
     } catch (err) {
@@ -103,6 +101,8 @@ export function DataPage() {
         </div>
       </header>
 
+      <HomeScreenCard always />
+
       <div className="data-grid">
         <section className="data-card data-card--butter" aria-labelledby="backup-h">
           <Download size={24} aria-hidden="true" className="data-card__icon" />
@@ -110,8 +110,8 @@ export function DataPage() {
             Download a backup
           </h2>
           <p>
-            One file with every recipe, photo you kept, collection and tag. Keep it somewhere safe — email it to yourself or save it to cloud storage. You can restore it here or in any
-            browser.
+            One file with every recipe, photo you kept, collection and tag. Each backup has everything, so you only need to keep the newest one — save it to iCloud Drive or email it
+            to yourself. Walla will offer a one-tap backup on days you add or change recipes.
           </p>
           <p className="data-card__meta">
             {recipes.length} recipes, {collections.length} collections.{' '}

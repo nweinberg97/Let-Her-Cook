@@ -12,6 +12,7 @@ import { RecipeCard } from '../recipes/RecipeCard';
 import { Button, ButtonLink } from '../ui/Button';
 import { Walla, WallaHeadMark, WallaSays } from '../ui/Wordmark';
 import { useToast } from '../ui/Toast';
+import { HomeScreenCard, RestoreHereCard } from '../safety/HomeScreenGuide';
 
 export function greeting(date = new Date()): string {
   const h = date.getHours();
@@ -231,6 +232,8 @@ export function FirstRun() {
   const { add, busy } = useSampleActions();
   return (
     <div className="page first-run">
+      <RestoreHereCard />
+      <HomeScreenCard />
       <section className="first-run__hero">
         <div className="first-run__intro">
           <h1 className="first-run__title">

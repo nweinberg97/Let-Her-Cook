@@ -4,6 +4,7 @@ import { useEffect, useRef } from 'react';
 import { Walla, Wordmark } from '../ui/Wordmark';
 import { ExitDemoButton } from '../home/Discover';
 import { useLibrary } from '../../lib/storage/LibraryContext';
+import { BackupNudge } from '../safety/BackupNudge';
 
 const NAV = [
   { to: '/', label: 'My recipes', short: 'Recipes', icon: BookOpen, end: true },
@@ -124,6 +125,8 @@ export function AppShell() {
       <main id="main" ref={mainRef} tabIndex={-1} className="main">
         <Outlet />
       </main>
+
+      <BackupNudge />
 
       <nav className="tabbar" aria-label="Main navigation">
         {NAV.slice(0, 2).map(({ to, short, icon: Icon, end }) => (

@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { DEFAULT_COURSES, DEFAULT_PREFERENCES, type Collection, type Preferences, type Recipe } from '../../types/recipe';
 import type { RecipeRepository } from './repository';
+import { protectStorageOnce } from '../safety';
 
 interface LibraryState {
   repo: RecipeRepository;
@@ -45,6 +46,12 @@ export function LibraryProvider({ repo, children }: { repo: RecipeRepository; ch
     reload();
     return repo.subscribe(reload);
   }, [repo, reload]);
+
+  // Once there's a real recipe worth keeping, ask the browser to protect it.
+  const hasRealRecipe = recipes.some((r) => !r.isSample);
+  useEffect(() => {
+    if (hasRealRecipe) void protectStorageOnce();
+  }, [hasRealRecipe]);
 
   const value = useMemo<LibraryState>(() => {
     const courseSet = new Map<string, string>();

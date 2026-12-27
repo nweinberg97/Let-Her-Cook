@@ -9,6 +9,7 @@ import { Button, ButtonLink } from '../components/ui/Button';
 import { usePageTitle } from '../lib/usePageTitle';
 import { NotFound } from './NotFound';
 import { courseStyle } from '../lib/courseColors';
+import { HomeScreenCard } from '../components/safety/HomeScreenGuide';
 import { CategoryBubbles, DemoBanner, FeatureRow, FirstRun, HomeHello, Shelf } from '../components/home/Discover';
 import { WallaSays } from '../components/ui/Wordmark';
 import { effectiveTotalMinutes } from '../types/recipe';
@@ -142,6 +143,7 @@ export function LibraryPage({ view }: { view: View }) {
       )}
 
       <DemoBanner count={sampleCount} />
+      {discover && sampleCount === 0 && <HomeScreenCard />}
 
       {base.length > 0 && (
         <section className="finder" aria-label="Search and filter">

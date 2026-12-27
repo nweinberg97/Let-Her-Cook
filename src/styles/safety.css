@@ -1,0 +1,193 @@
+/* ───────────────────────── Keeping recipes safe ───────────────────────── */
+
+/* "Back up today?" — floats bottom-right on desktop, above the tab bar on phones. */
+.nudge {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 40;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.6rem 0.8rem;
+  align-items: center;
+  width: min(400px, calc(100vw - 48px));
+  padding: 0.9rem 1rem 0.9rem 0.9rem;
+  border-radius: var(--radius-l);
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 18px 40px -16px rgba(30, 27, 24, 0.45), 0 0 0 1px var(--line);
+  animation: nudge-in 0.45s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+  animation-delay: 0.6s;
+}
+@keyframes nudge-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.96);
+  }
+}
+.nudge .walla-head {
+  align-self: start;
+  flex: none;
+}
+.nudge__title {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: var(--step-1);
+  line-height: 1.15;
+}
+.nudge__body {
+  margin-top: 0.15rem;
+  color: var(--ink-soft);
+  font-size: var(--step--1);
+  line-height: 1.4;
+}
+.nudge__actions {
+  grid-column: 2;
+  display: flex;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+
+/* Add to Home Screen card */
+.homescreen-card {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 0.5rem var(--space-4);
+  align-items: center;
+  padding: var(--space-4) var(--space-5);
+  margin-bottom: var(--space-5);
+  border-radius: var(--radius-l);
+  background: var(--sky-wash);
+  color: var(--ink);
+}
+.homescreen-card--restore {
+  background: var(--mint-wash);
+}
+.homescreen-card__icon {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 16px;
+  background: #fff;
+  color: var(--sky-ink);
+  box-shadow: var(--shadow-card);
+}
+.homescreen-card--restore .homescreen-card__icon {
+  color: var(--mint-ink);
+}
+.homescreen-card__title {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: var(--step-1);
+  line-height: 1.2;
+  margin-bottom: 0.2rem;
+}
+.homescreen-card__text p:not(.homescreen-card__title) {
+  color: var(--ink-soft);
+  font-size: var(--step--1);
+  line-height: 1.45;
+  max-width: 60ch;
+}
+.homescreen-card__actions {
+  display: flex;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+.data-page .homescreen-card {
+  margin-bottom: var(--space-5);
+}
+
+/* Step-by-step guide */
+.hs-steps {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: var(--space-4);
+}
+.hs-step {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr);
+  gap: var(--space-3);
+  align-items: start;
+}
+.hs-step__n {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--orange);
+  color: #fff;
+  font-family: var(--font-display);
+  font-weight: 800;
+}
+.hs-step__title {
+  font-weight: 700;
+  line-height: 1.5;
+  padding-top: 0.3rem;
+}
+.hs-step__body {
+  margin-top: 0.3rem;
+  color: var(--ink-soft);
+  font-size: var(--step--1);
+  line-height: 1.5;
+  display: grid;
+  gap: 0.5rem;
+  justify-items: start;
+}
+.hs-key {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.05rem 0.5rem;
+  margin: 0 0.1rem;
+  border-radius: 8px;
+  background: var(--surface-2);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+  font-weight: 700;
+  white-space: nowrap;
+  vertical-align: 0.05em;
+  line-height: 1.6;
+}
+.hs-key svg {
+  color: var(--sky-ink);
+}
+
+@media (max-width: 767px), (max-height: 500px) {
+  .nudge {
+    left: 12px;
+    right: 12px;
+    width: auto;
+    bottom: calc(86px + env(safe-area-inset-bottom));
+  }
+  .homescreen-card {
+    grid-template-columns: auto minmax(0, 1fr);
+    padding: var(--space-4);
+  }
+  .homescreen-card__icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 14px;
+    align-self: start;
+  }
+  .homescreen-card__actions {
+    grid-column: 1 / -1;
+    justify-content: flex-start;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nudge {
+    animation: none;
+  }
+}
+
+@media print {
+  .nudge,
+  .homescreen-card {
+    display: none !important;
+  }
+}
